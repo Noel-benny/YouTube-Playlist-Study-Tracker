@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Mode On — Study Quest</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+    <!-- ============ CONFETTI CELEBRATION CANVAS ============ -->
+    <canvas id="confetti-canvas"></canvas>
+
+
+
+    <!-- ============ SESSION DRAWER ============ -->
+    <div id="drawer-backdrop" class="drawer-backdrop drawer-closed"></div>
+    <div id="session-drawer" class="drawer drawer-closed">
+        <div class="drawer-header">
+            <h2 id="drawer-title">Session Details</h2>
+            <button id="close-drawer" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-body">
+            <div class="video-card">
+                <img id="drawer-thumbnail" src="" alt="Video Thumbnail">
+                <a id="drawer-video-link" href="#" target="_blank" class="video-play-btn">
+                    <i class="fa-solid fa-circle-play"></i>
+                    <span>Watch on YouTube</span>
+                </a>
+            </div>
+
+            <div class="drawer-meta mt-16">
+                <span class="pill pill-course" id="drawer-course">Selenium with Java</span>
+                <span class="pill pill-duration" id="drawer-duration">45 min</span>
+                <span class="pill" id="drawer-status-pill">Not Started</span>
+            </div>
+
+            <div class="drawer-btns mt-20">
+                <button id="drawer-btn-start" class="btn-primary" data-id=""><i class="fa-solid fa-play"></i> Start Session</button>
+                <button id="btn-drawer-ambient" class="btn-outline" style="margin-left: 8px; border-radius: 8px; padding: 8px 16px;"><i class="fa-solid fa-headphones" style="color:var(--accent);"></i> Deep Work</button>
+                <button id="drawer-btn-complete" class="btn-success" data-id="" style="display:none"><i class="fa-solid fa-check"></i> Mark Complete</button>
+            </div>
+
+            <div class="drawer-tabs mt-20">
+                <button class="dtab active" data-tab="tab-topics">Topics & Chapters</button>
+                <button class="dtab" data-tab="tab-notes">Study Notes</button>
+            </div>
+
+            <div class="dtab-panel" id="tab-topics">
+                <h4 class="section-subtitle">Topics Covered</h4>
+                <ul id="drawer-topics" class="topic-list mt-10"></ul>
+                <h4 class="section-subtitle mt-20">Chapters</h4>
+                <div id="drawer-chapters" class="chapter-list mt-10"></div>
+            </div>
+
+            <div class="dtab-panel panel-hidden" id="tab-notes">
+                <div class="notes-checklist">
+                    <label class="check-label"><input type="checkbox" id="chk-watched"> Watched the video</label>
+                    <label class="check-label"><input type="checkbox" id="chk-coded"> Wrote practice code</label>
+                    <label class="check-label"><input type="checkbox" id="chk-github"> Pushed code to GitHub</label>
+                </div>
+                <textarea id="drawer-notes-input" class="textarea-input mt-16" placeholder="Type your study notes, reflections, or snippets here..."></textarea>
+                <span id="notes-saved-indicator" class="save-indicator mt-10"><i class="fa-solid fa-circle-check"></i> Saved</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ APP SHELL ============ -->
+    <div class="app-apple">
+        <!-- Global Nav -->
+        <nav class="global-nav">
+            <div class="nav-container">
+                <a href="#" class="nav-brand"><i class="fa-solid fa-fire-flame-curved" style="color:var(--flame)"></i> Study Quest</a>
+                <div class="nav-links">
+                    <a href="#" class="nav-link active" data-view="dashboard">Quest Board</a>
+                    <a href="#" class="nav-link" data-view="calendar">Schedule</a>
+                    <a href="#" class="nav-link" data-view="courses">Library</a>
+                    <a href="#" class="nav-link" data-view="analytics">Stats</a>
+                    <a href="#" class="nav-link" data-view="settings">Settings</a>
+                </div>
+                <div class="nav-actions" style="display: flex; align-items: center; gap: 16px;">
+                    <button id="btn-side-quest" class="btn-primary" style="padding: 8px 16px; font-size: 14px; border-radius: 9999px; background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);"><i class="fa-solid fa-stopwatch" style="color: var(--accent);"></i> Side Quest</button>
+                    <div class="streak-badge-mini" title="Day Streak">
+                        <i class="fa-solid fa-fire" id="sidebar-flame"></i> <span id="sidebar-streak-num">0</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sub Nav Frosted -->
+        <nav class="sub-nav-frosted">
+            <div class="nav-container">
+                <h1 class="h-title" id="page-title">Quest Board</h1>
+                <div class="header-right">
+                    <button id="btn-show-today" class="button-dark-utility"><i class="fa-solid fa-location-crosshairs"></i> Today's Quest</button>
+                    <div class="progress-indicator-pill">
+                        <div class="mini-ring">
+                            <svg viewBox="0 0 36 36">
+                                <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="ring-fg" id="global-ring" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke-dasharray="0, 100"/>
+                            </svg>
+                        </div>
+                        <span id="global-pct">0%</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Workspace -->
+        <main class="main-content-apple">
+            <div class="view-container">
+                <!-- ===== QUEST BOARD (DASHBOARD) ===== -->
+                <section id="view-dashboard" class="view">
+                    
+                    <!-- Tile 1: Hero Welcome -->
+                    <div class="product-tile-dark">
+                        <div class="content-max" style="max-width: 800px; text-align: center;">
+                            <h2 id="hero-greeting" style="font-size: 56px; font-weight: 600; letter-spacing: -0.28px; line-height: 1.07; margin-bottom: 24px;">Let's level up!</h2>
+                            <p id="hero-sub" class="text-muted" style="font-size: 24px; font-weight: 300; margin-bottom: 40px;">84 modules stand between you and your software engineering transformation.</p>
+
+                            <div id="xp-bar-container" style="margin: 0 0 40px 0; text-align: left; max-width: 600px; margin-left: auto; margin-right: auto;">
+                                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px;">
+                                    <div style="font-size: 18px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 1.5px;"><i class="fa-solid fa-ranking-star"></i> Rank <span id="dev-rank" style="font-size: 24px;">1</span></div>
+                                    <div style="font-size: 14px; font-weight: 600; color: var(--body-muted);"><span id="xp-current">0</span> / <span id="xp-next">100</span> XP</div>
+                                </div>
+                                <div style="width: 100%; background: rgba(255,255,255,0.06); height: 16px; border-radius: 9999px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);">
+                                    <div id="xp-fill" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 9999px; box-shadow: 0 0 16px var(--primary); transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--divider-soft); border-bottom: 1px solid var(--divider-soft); padding: 32px 0; text-align: center;">
+                                <div style="flex:1;"><div id="stat-done" style="font-size: 34px; font-weight: 600;">0</div><div style="font-size: 12px; color: var(--body-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px;">Done</div></div>
+                                <div style="flex:1;"><div id="stat-left" style="font-size: 34px; font-weight: 600; color: var(--primary-on-dark);">84</div><div style="font-size: 12px; color: var(--body-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px;">Remaining</div></div>
+                                <div style="flex:1;"><div id="stat-hours" style="font-size: 34px; font-weight: 600;">0</div><div style="font-size: 12px; color: var(--body-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px;">Hours</div></div>
+                                <div style="flex:1;"><div id="stat-weeks" style="font-size: 34px; font-weight: 600;">0</div><div style="font-size: 12px; color: var(--body-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px;">Weeks</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tile 2: Active Session -->
+                    <div class="product-tile-light" style="padding-bottom: 0;">
+                        <div class="content-max" style="max-width: 800px; text-align: center;">
+                            <h2 style="font-size: 40px; font-weight: 600; margin-bottom: 40px;">Active Session</h2>
+                            <div id="active-session-box" style="margin-bottom: 40px;"></div>
+                            
+                            <div id="overtime-box" style="display:none; margin: 40px auto; max-width: 500px;">
+                                <h3 style="font-size: 28px; font-weight: 600; margin-bottom: 16px;">Mission Accomplished.</h3>
+                                <p style="font-size: 17px; color: var(--text-muted); margin-bottom: 24px;">You have cleared today's planned path. Ready to load more and accelerate your progress?</p>
+                                <button id="btn-pull-next" class="btn-primary" style="padding: 14px 28px; font-size: 17px; border-radius: 9999px;">Load Next</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tile 3: Quest Nodes List -->
+                    <div class="product-tile-light" style="padding-top: 40px;">
+                        <div class="content-max" style="max-width: 800px;">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--divider-soft); padding-bottom: 16px; margin-bottom: 24px;">
+                                <h3 style="font-size: 24px; font-weight: 600;">Quest Nodes</h3>
+                                <span id="dash-today-label" style="font-size: 14px; color: var(--text-muted);"></span>
+                            </div>
+                            <div id="dash-today-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tile 4: Progression & Timeline -->
+                    <div class="product-tile-parchment">
+                        <div class="content-max" style="max-width: 800px;">
+                            <h2 style="font-size: 40px; font-weight: 600; text-align: center; margin-bottom: 64px;">Progression</h2>
+                            
+                            <div style="margin-bottom: 64px;">
+                                <h3 style="font-size: 24px; font-weight: 600; border-bottom: 1px solid var(--divider-soft); padding-bottom: 16px; margin-bottom: 24px;">Core Tracks</h3>
+                                <div id="course-progress-box"></div>
+                            </div>
+
+                            <div>
+                                <h3 style="font-size: 24px; font-weight: 600; border-bottom: 1px solid var(--divider-soft); padding-bottom: 16px; margin-bottom: 24px;">Projected Timeline</h3>
+                                <div id="timeline-estimations-box"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- ===== CALENDAR MAP ===== -->
+                <section id="view-calendar" class="view view-hidden">
+                    <div class="product-tile-light">
+                        <div class="content-max">
+                            <h2 style="font-size: 40px; font-weight: 600; text-align: center; margin-bottom: 24px;">Schedule & Map</h2>
+                            <div class="info-banner" style="background:var(--surface-pearl); color:var(--ink); border:1px solid var(--border); justify-content:center; text-align:center;">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>Click on future cards to toggle rest/off days. The curriculum automatically shifts to accommodate your layout.</span>
+                            </div>
+                            <div class="calendar-grid mt-24" id="calendar-grid"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== COURSES LIBRARY ===== -->
+                <section id="view-courses" class="view view-hidden">
+                    <div class="product-tile-parchment" style="padding: 40px 22px;">
+                        <div class="content-max">
+                            <h2 style="font-size: 40px; font-weight: 600; text-align: center; margin-bottom: 32px;">Learning Library</h2>
+                            <div class="filter-bar" style="align-items: center; justify-content: center; max-width: 800px; margin: 0 auto;">
+                                <div class="search-input-wrapper">
+                                    <i class="fa-solid fa-magnifying-glass search-icon" style="color:var(--ink-muted-48)"></i>
+                                    <input type="text" id="filter-search" class="text-input" placeholder="Search lessons, tracks..." style="background:var(--canvas); border-color:var(--divider-soft); color:var(--ink);">
+                                </div>
+                                <select id="filter-course" class="select-input" style="background:var(--canvas); border-color:var(--divider-soft); color:var(--ink);">
+                                    <option value="all">All Learning Tracks</option>
+                                </select>
+                                <button id="btn-toggle-view" class="icon-btn" style="border: 1px solid var(--divider-soft); border-radius: 8px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; color: var(--ink-muted-80); transition: var(--transition); background: var(--canvas);" onmouseover="this.style.color='var(--primary)';" onmouseout="this.style.color='var(--ink-muted-80)';">
+                                    <i class="fa-solid fa-list"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="product-tile-light">
+                        <div class="content-max">
+                            <div class="courses-grid" id="courses-grid"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== STATS & XP (ANALYTICS) ===== -->
+                <section id="view-analytics" class="view view-hidden">
+                    <div class="product-tile-dark">
+                        <div class="content-max" style="text-align: center;">
+                            <h2 style="font-size: 56px; font-weight: 600; letter-spacing: -0.28px; line-height: 1.07; margin-bottom:12px;">Analytics</h2>
+                            <p class="text-muted" style="font-size: 24px; font-weight: 300; margin-bottom: 40px;">Track your cognitive streak, study density, and overall metrics.</p>
+                        </div>
+                    </div>
+
+                    <div class="product-tile-light">
+                        <div class="content-max">
+                            <div class="dash-grid">
+                                <div class="dash-col" style="flex: 2;">
+                                    <div style="background:var(--surface-pearl); border:1px solid var(--divider-soft); border-radius:18px; padding:32px; height: 100%;">
+                                        <h3 style="font-size: 24px; margin-bottom: 24px;"><i class="fa-solid fa-cubes text-accent"></i> Activity & Consistency</h3>
+                                        <div id="analytics-chart" class="chart-canvas-mock mt-20" style="height:220px;"></div>
+                                        <div id="analytics-chart-labels" class="chart-labels-mock mt-10"></div>
+                                    </div>
+                                </div>
+                                <div class="dash-col" style="flex: 1;">
+                                    <div style="background:var(--surface-pearl); border:1px solid var(--divider-soft); border-radius:18px; padding:32px; height: 100%;">
+                                        <h3 style="font-size: 24px; margin-bottom: 24px;"><i class="fa-solid fa-trophy text-warning"></i> Achievements</h3>
+                                        <div id="analytics-highlights" class="highlights-list mt-16"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="product-tile-light" style="padding-top: 0; padding-bottom: 40px;">
+                        <div class="content-max">
+                            <div style="background:var(--surface-pearl); border:1px solid var(--divider-soft); border-radius:18px; padding:32px;">
+                                <h3 style="font-size: 20px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;"><i class="fa-solid fa-clock-rotate-left text-primary"></i> Deep Work History</h3>
+                                <div id="focus-history-log" style="max-height: 220px; overflow-y: auto;">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== CONTROL PANEL (SETTINGS) ===== -->
+                <!-- ===== CONTROL PANEL (SETTINGS) ===== -->
+                <section id="view-settings" class="view view-hidden">
+                    <div class="product-tile-dark" style="align-items: flex-start; padding-top: 40px;">
+                        <div class="content-max">
+                            <h2 style="font-size: 40px; font-weight: 600; margin-bottom: 40px;">Settings & Integrations</h2>
+                            
+                            <div class="dash-grid" style="grid-template-columns: 1fr 1fr;">
+                                <div class="dash-col">
+                                    <!-- YouTube API Settings -->
+                                    <div class="settings-card" style="background:var(--surface-tile-2); border:1px solid var(--border); border-radius:18px;">
+                                        <div class="card-header-icon-wrapper bg-danger-glow"><i class="fa-brands fa-youtube text-danger"></i></div>
+                                        <div class="settings-body">
+                                            <h2>YouTube API Integration</h2>
+                                            <p class="text-muted">Save your YouTube Data API v3 key to pull custom playlist details automatically.</p>
+                                            <div class="settings-form-row mt-16">
+                                                <input type="password" id="yt-api-key" placeholder="AIzaSyB..." class="text-input flex-1">
+                                                <button id="btn-save-api-key" class="btn-primary" style="background:var(--primary); color:white; border-radius:9999px;">Save Key</button>
+                                            </div>
+                                            <span id="api-key-status" class="status-msg mt-10"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Course Importer -->
+                                    <div class="settings-card mt-24" style="background:var(--surface-tile-2); border:1px solid var(--border); border-radius:18px;">
+                                        <div class="card-header-icon-wrapper bg-accent-glow"><i class="fa-solid fa-cloud-arrow-down text-accent"></i></div>
+                                        <div class="settings-body">
+                                            <h2>1-Click Track Importer</h2>
+                                            <p class="text-muted">Paste any public YouTube Playlist URL below. We will parse it and merge it into your custom tracks.</p>
+                                            <div class="settings-form-row mt-16">
+                                                <input type="text" id="new-course-playlist" placeholder="https://www.youtube.com/playlist?list=..." class="text-input flex-1">
+                                                <button id="btn-fetch-playlist" class="btn-primary" style="background:var(--primary); color:white; border-radius:9999px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Fetch</button>
+                                            </div>
+                                            <span id="add-course-status" class="status-msg mt-10"></span>
+
+                                            <!-- Preview Panel -->
+                                            <div id="add-course-preview" class="import-preview-box mt-20" style="display:none;">
+                                                <h4 id="preview-title" class="preview-header-title">Sessions Found</h4>
+                                                <p id="preview-stats" class="text-sm text-muted mt-4"></p>
+                                                <div id="preview-list" class="preview-scroller mt-10"></div>
+                                                <div class="settings-form-row mt-16">
+                                                    <input type="text" id="new-course-name" placeholder="Custom Course Name" class="text-input flex-1">
+                                                    <button id="btn-confirm-add-course" class="btn-success" style="border-radius:9999px;">Add to Quest Board</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="dash-col">
+                                    <!-- Manage Courses -->
+                                    <div class="settings-card" style="background:var(--surface-tile-2); border:1px solid var(--border); border-radius:18px;">
+                                        <div class="card-header-icon-wrapper bg-primary-glow"><i class="fa-solid fa-list-check text-primary"></i></div>
+                                        <div class="settings-body">
+                                            <h2>Manage Active Tracks</h2>
+                                            <p class="text-muted">Delete custom courses you no longer need. Core courses cannot be removed.</p>
+                                            <div id="manage-courses-list" class="courses-management-scroller mt-16"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Recycle Bin -->
+                                    <div class="settings-card mt-24" style="background:var(--surface-tile-2); border:1px solid var(--border); border-radius:18px;">
+                                        <div class="card-header-icon-wrapper bg-warning-glow"><i class="fa-solid fa-trash-arrow-up text-warning"></i></div>
+                                        <div class="settings-body">
+                                            <h2>Recycle Bin</h2>
+                                            <p class="text-muted">Restore deleted custom tracks or erase them permanently from this browser.</p>
+                                            <div id="recycle-bin-list" class="courses-management-scroller mt-16"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Backup / Restore -->
+                                    <div class="settings-card mt-24" style="background:var(--surface-tile-2); border:1px solid var(--border); border-radius:18px;">
+                                        <div class="card-header-icon-wrapper bg-success-glow"><i class="fa-solid fa-floppy-disk text-success"></i></div>
+                                        <div class="settings-body">
+                                            <h2>Data & Backup</h2>
+                                            <p class="text-muted">All logs and notes are stored locally in your browser.</p>
+                                            <div class="settings-form-row mt-20">
+                                                <button id="btn-export" class="btn-primary" style="background:var(--primary); color:white; border-radius:9999px;"><i class="fa-solid fa-download"></i> Export</button>
+                                                <label class="btn-outline upload-label" style="border-radius:9999px;">
+                                                    <i class="fa-solid fa-upload"></i> Import
+                                                    <input type="file" id="file-import" accept=".json" style="display:none">
+                                                </label>
+                                            </div>
+                                            <div class="danger-zone mt-32">
+                                                <h3 class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h3>
+                                                <button id="btn-reset" class="btn-danger mt-16" style="border-radius:9999px;"><i class="fa-solid fa-dumpster-fire"></i> Reset All Data</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="sessions_data.js"></script>
+    <!-- ============ SIDE QUEST MODAL ============ -->
+    <div id="side-quest-modal" style="position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s;">
+        <div style="background: var(--surface-tile-1); padding: 40px; border-radius: 20px; width: 100%; max-width: 460px; text-align: center; border: 1px solid var(--border);">
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 16px;">Initiate Side Quest</h2>
+            <p style="color: var(--text-muted); margin-bottom: 24px;">What is your mission?</p>
+            <input type="text" id="side-quest-input" placeholder="e.g. Read Chapter 4, Do Taxes..." style="width: 100%; padding: 14px 20px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 12px; color: white; font-size: 16px; margin-bottom: 20px; text-align: center; outline: none;">
+            <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 24px;">
+                <button class="sq-duration-btn active" data-dur="1500" style="padding: 8px 16px; border-radius: 9999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s;">25 min</button>
+                <button class="sq-duration-btn" data-dur="2700" style="padding: 8px 16px; border-radius: 9999px; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s;">45 min</button>
+                <button class="sq-duration-btn" data-dur="3600" style="padding: 8px 16px; border-radius: 9999px; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s;">60 min</button>
+                <button class="sq-duration-btn" data-dur="5400" style="padding: 8px 16px; border-radius: 9999px; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s;">90 min</button>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button id="btn-sq-cancel" class="btn-outline" style="flex:1; border-radius: 8px;">Cancel</button>
+                <button id="btn-sq-start" class="btn-primary" style="flex:1; border-radius: 8px;">Commence</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ AMBIENT FLOW (ZENITH MODE) ============ -->
+    <div id="ambient-flow-overlay" class="zenith-mode">
+        <!-- High Quality Realtime WebGL Motion Graphics -->
+        <canvas id="zenith-canvas" style="position:absolute; inset:0; z-index:0; width: 100%; height: 100%; background: #000;"></canvas>
+        <div style="position:absolute; inset:0; background: rgba(0,0,0,0.2); z-index: 1; pointer-events: none;"></div>
+        
+        <div id="lofi-player-container" style="position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none;"></div>
+        
+        <div style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+            <h3 id="ambient-mission-title" style="font-size: 24px; font-weight: 600; color: rgba(255,255,255,0.8); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px;">Deep Work</h3>
+            <div class="ambient-timer" id="ambient-timer-display" style="font-size: 160px; font-weight: 300; letter-spacing: -4px; line-height: 1; margin-bottom: 40px;">25:00</div>
+            
+            <div style="width: 100%; max-width: 460px; margin-bottom: 40px;">
+                <input type="text" id="brain-dump-input" placeholder="Type distracting thought & press Enter..." style="width: 100%; padding: 18px 24px; border-radius: 9999px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; text-align: center; font-size: 16px; outline: none; transition: 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+            </div>
+
+            <div class="ambient-btn-container" style="margin-bottom: 40px;">
+                <button class="ambient-btn" id="btn-ambient-pause">Pause Timer</button>
+                <button class="ambient-btn" id="btn-ambient-end" style="background:rgba(255,255,255,0.1);">End Session</button>
+            </div>
+            <!-- Audio Deck: single control -->
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+                <div class="audio-deck" style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.5); padding: 8px; border-radius: 9999px; backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1);">
+                    <button id="btn-audio-station" style="padding: 8px 16px; border-radius: 9999px; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; transition: 0.2s; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-mug-hot" style="color: #34d399;"></i> Groove Salad</button>
+                    
+                    <!-- Real Web Audio Visualizer -->
+                    <div id="audio-visualizer" style="display: none; align-items: flex-end; gap: 3px; height: 16px; width: 24px; padding: 0 4px;">
+                        <div class="v-bar" style="width: 3px; background: var(--accent); border-radius: 2px;"></div>
+                        <div class="v-bar" style="width: 3px; background: var(--accent); border-radius: 2px;"></div>
+                        <div class="v-bar" style="width: 3px; background: var(--accent); border-radius: 2px;"></div>
+                        <div class="v-bar" style="width: 3px; background: var(--accent); border-radius: 2px;"></div>
+                    </div>
+                    
+                    <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.2); margin: 0 4px;"></div>
+                    <button id="btn-deck-playpause" style="width: 40px; height: 40px; border-radius: 50%; background: white; color: black; display: flex; justify-content: center; align-items: center; border: none; cursor: pointer; transition: 0.2s;"><i class="fa-solid fa-pause"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ LOOT DROP MODAL ============ -->
+    <div id="loot-drop-modal">
+        <div class="loot-card">
+            <div class="loot-icon"><i class="fa-solid fa-gem"></i></div>
+            <h2 style="font-size: 32px; font-weight: 700; margin-bottom: 16px;">Mission Accomplished!</h2>
+            <p style="font-size: 18px; color: var(--text-muted); margin-bottom: 32px;">You unlocked the <strong id="loot-theme-name" style="color:white;">Midnight</strong> aesthetic.</p>
+            
+            <div id="brain-dump-review" style="display: none; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); text-align: left; margin-bottom: 32px; max-height: 200px; overflow-y: auto;">
+                <h4 style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px;"><i class="fa-solid fa-brain"></i> Brain Dump Review</h4>
+                <ul id="brain-dump-list" style="list-style: none; padding: 0; margin: 0; color: white; font-size: 15px; display: flex; flex-direction: column; gap: 8px;"></ul>
+            </div>
+            
+            <button id="btn-loot-equip" class="btn-primary" style="padding: 16px 32px; font-size: 18px; border-radius: 9999px;">Excellent</button>
+        </div>
+    </div>
+
+    <!-- ============ BOSS FIGHT MODAL ============ -->
+    <div id="boss-fight-modal" style="position: fixed; inset: 0; z-index: 12000; background: rgba(0,0,0,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.5s ease;">
+        <div style="background: var(--surface-tile-1); border: 2px solid var(--danger); padding: 60px 40px; border-radius: 24px; text-align: center; max-width: 600px; color: white; box-shadow: 0 0 80px rgba(251,113,133,0.2); transform: scale(0.9); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);" id="boss-card">
+            <div style="font-size: 64px; color: var(--danger); margin-bottom: 24px; filter: drop-shadow(0 0 20px var(--danger)); animation: heartbeat 1.5s infinite;"><i class="fa-solid fa-dragon"></i></div>
+            <h2 style="font-size: 40px; font-weight: 800; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 2px; color: var(--danger);">Course Boss</h2>
+            <p style="font-size: 18px; color: var(--body-muted); margin-bottom: 32px;">You have reached the final milestone of <strong id="boss-course-name" style="color:white;">Course Name</strong>. Defeat the boss to claim your Legendary rewards.</p>
+            <button id="btn-defeat-boss" class="btn-danger" style="padding: 20px 48px; font-size: 20px; font-weight: 700; border-radius: 9999px; box-shadow: 0 0 24px rgba(251,113,133,0.4);"><i class="fa-solid fa-khanda"></i> Strike Final Blow</button>
+        </div>
+    </div>
+
+    <script src="rainyday.min.js"></script>
+    <script src="recovery_data.js"></script>
+    <script src="canvas_engine.js?v=8"></script>
+    <script src="app.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Zenith Dashboard - Git Ignore
+
+# User Database & Recovery Data (CONTAINS SENSITIVE API KEYS)
+recovery_data.js
+sessions_data.js
+study_quest_recovery.json
+
+# Raw Course Dumps
+*.txt
+!DESIGN-apple.md
+
+# Operating System Files
+.DS_Store
+Thumbs.db
