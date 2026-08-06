@@ -18,7 +18,6 @@ The core feature of this project is instant course generation:
 ## Getting Started
 1. Clone or download this repository to your computer.
 2. Double-click `index.html` to open it in any modern web browser.
-3. *That's it.* There are no installs, no build steps, and no servers required.
 
 ---
 
