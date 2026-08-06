@@ -23,7 +23,7 @@ The core feature of this project is instant course generation:
 
 ## Setting Up the YouTube Importer (API Key)
 
-To use the magical YouTube playlist importer, you need to provide your own YouTube Data API v3 key. Because this is a local-only app, your key is saved securely in your browser and is never sent to any third-party server.
+To use the YouTube playlist importer, you need to provide your own YouTube Data API v3 key. Because this is a local-only app, your key is saved securely in your browser and is never sent to any third-party server.
 
 ### How to get a free YouTube API Key:
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
